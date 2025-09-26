@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tool Soi Cầu Baccarat</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(135deg, #f0f2f5, #dfe9f3);
+      margin: 0; padding: 0;
+    }
+    .container {
+      max-width: 600px;
+      margin: 20px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    }
+    h1 {
+      text-align: center;
+      color: #222;
+      font-size: 1.6rem;
+    }
+    label { 
+      display:block; 
+      margin-top: 16px; 
+      font-weight: bold; 
+      font-size: 0.95rem;
+      color:#333;
+    }
+    .input-group {
+      position: relative;
+      margin-top: 6px;
+    }
+    input {
+      width: 100%; 
+      padding: 10px;
+      border-radius: 10px; 
+      border: 1px solid #ccc;
+      font-size: 1rem;
+      box-sizing: border-box;
+    }
+    .quick-btns {
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .quick-btns button {
+      flex: 1;
+      padding: 6px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .quick-btns .banker { background:#ff4d4f; color:#fff; }
+    .quick-btns .player { background:#1890ff; color:#fff; }
+
+    .btns {
+      margin-top: 20px; text-align: center;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+    button {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 0.95rem;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+      transition: transform 0.15s;
+    }
+    button:hover { transform: scale(1.05); }
+    button.analyze { background:#007bff; color:#fff; }
+    button.clear { background:#dc3545; color:#fff; }
+    button.save { background:#28a745; color:#fff; }
+    button.export { background:#6c757d; color:#fff; }
+    .result {
+      margin-top: 20px;
+      padding: 15px;
+      background: #fafafa;
+      border-left: 4px solid #007bff;
+      border-radius: 12px;
+      white-space: pre-line;
+      font-size: 0.95rem;
+    }
+    .banker { color: #ff4d4f; font-weight: bold; }
+    .player { color: #1890ff; font-weight: bold; }
+    .tie { color: #28a745; font-weight: bold; }
+
+    table { width:100%; border-collapse: collapse; margin-top: 15px;}
+    th, td { border:1px solid #ccc; padding:6px; text-align:center; font-size:0.9rem;}
+    th { background:#f5f5f5; }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .container { margin: 10px; padding: 16px; }
+      h1 { font-size: 1.4rem; }
+      button { font-size: 0.85rem; padding: 10px 14px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Tool Soi Cầu Baccarat</h1>
+
+  <label>Cầu chính (Big Road):</label>
+  <div class="input-group">
+    <input id="bigroad" placeholder="VD: BBPPBP">
+    <div class="quick-btns">
+      <button class="banker" onclick="appendInput('bigroad','B')">Banker</button>
+      <button class="player" onclick="appendInput('bigroad','P')">Player</button>
+    </div>
+  </div>
+
+  <label>Cầu đặc (Big Eye Boy):</label>
+  <div class="input-group">
+    <input id="bigeye">
+    <div class="quick-btns">
+      <button class="banker" onclick="appendInput('bigeye','B')">Banker</button>
+      <button class="player" onclick="appendInput('bigeye','P')">Player</button>
+    </div>
+  </div>
+
+  <label>Cầu rỗng (Small Road):</label>
+  <div class="input-group">
+    <input id="small">
+    <div class="quick-btns">
+      <button class="banker" onclick="appendInput('small','B')">Banker</button>
+      <button class="player" onclick="appendInput('small','P')">Player</button>
+    </div>
+  </div>
+
+  <label>Phẩy mưa (Cockroach Pig):</label>
+  <div class="input-group">
+    <input id="cock">
+    <div class="quick-btns">
+      <button class="banker" onclick="appendInput('cock','B')">Banker</button>
+      <button class="player" onclick="appendInput('cock','P')">Player</button>
+    </div>
+  </div>
+
+  <p style="color:#555; font-size:13px;">Ví dụ nhập: <code>B B P B P</code> hoặc <code>BBPBP</code></p>
+
+  <div class="btns">
+    <button class="analyze" onclick="runPredict()">Phân tích & Dự đoán</button>
+    <button class="save" onclick="saveHistory()">Lưu lịch sử</button>
+    <button class="clear" onclick="clearAll()">Xóa</button>
+    <button class="export" onclick="exportCSV()">Export CSV</button>
+  </div>
+
+  <div id="result" class="result"></div>
+
+  <!-- BẢNG LỊCH SỬ -->
+  <div id="historyBox">
+    <h3>Lịch sử Dự đoán</h3>
+    <table id="historyTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Thời gian</th>
+          <th>Dự đoán</th>
+          <th>Kết quả thực tế</th>
+          <th>Trạng thái</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+let lastPrediction = null;  // lưu dự đoán trước
+let historyData = [];       // lưu lịch sử WIN/LOSS
+
+function appendInput(id, val){
+  let el=document.getElementById(id);
+
+  // Nếu nhập cho cầu chính và đã có dự đoán trước => so sánh
+  if(id==="bigroad" && lastPrediction){
+    updateHistory(val);
+  }
+
+  el.value = (el.value+" "+val).trim();
+}
+
+function normSeq(str) {
+  if (!str) return [];
+  str = str.toUpperCase().replace(/[,\/-]/g," ");
+  let parts = str.trim().split(/\s+/);
+  let out = [];
+  for (let p of parts) {
+    if (["B","BANKER","C","CAI","CÁI"].includes(p)) out.push("B");
+    else if (["P","PLAYER","N","CON"].includes(p)) out.push("P");
+    else if (["T","TIE","H","HOA","HÒA"].includes(p)) out.push("T");
+    else { for (let ch of p) if ("BPT".includes(ch)) out.push(ch); }
+  }
+  return out;
+}
+
+function majorityPrediction(seq, lookback=6) {
+  let s = seq.filter(x=>x==="B"||x==="P");
+  if (s.length===0) return {pred:"-",reason:"Không có dữ liệu."};
+  let N = Math.min(lookback, s.length);
+  let last = s.slice(-N);
+  let b = last.filter(x=>x==="B").length;
+  let p = last.filter(x=>x==="P").length;
+  if (b>p) return {pred:"B",reason:`Majority last${N}: B(${b}) > P(${p})`};
+  if (p>b) return {pred:"P",reason:`Majority last${N}: P(${p}) > B(${b})`};
+  return {pred:"-",reason:"Không phân thắng được theo majority."};
+}
+
+function heuristicPrediction(seq) {
+  let s = seq.filter(x=>x==="B"||x==="P");
+  if (s.length===0) return {pred:"-",reason:"Không có dữ liệu."};
+  if (s.length>=3 && s.at(-1)===s.at(-2) && s.at(-2)===s.at(-3))
+    return {pred:s.at(-1),reason:`Bệt: ${s.at(-1)} xuất hiện 3 lần liên tiếp.`};
+  if (s.length>=4 && s.at(-1)!==s.at(-2) && s.at(-2)!==s.at(-3) &&
+      s.at(-3)!==s.at(-4) && s.at(-1)===s.at(-3)) {
+    let nextp = s.at(-1)==="P"?"B":"P";
+    return {pred:nextp,reason:"Dạng xen kẽ (1-1): dự đoán ngược lại ván trước."};
+  }
+  if (s.length>=4 && s.at(-1)===s.at(-2) && s.at(-3)===s.at(-4) &&
+      s.at(-1)!==s.at(-3)) {
+    let other = s.at(-1)==="P"?"B":"P";
+    return {pred:other,reason:"Dạng đôi (2-2): dự đoán đổi cặp."};
+  }
+  return majorityPrediction(s,6);
+}
+
+function combinePreds(preds) {
+  let score = {B:0,P:0};
+  let reasons = [];
+  for (let p of preds) {
+    if (p.pred==="B") score.B++;
+    if (p.pred==="P") score.P++;
+    reasons.push(p.reason);
+  }
+  if (score.B>score.P) return ["BANKER", reasons];
+  if (score.P>score.B) return ["PLAYER", reasons];
+  return ["TIE/NOT SURE", reasons];
+}
+
+function runPredict() {
+  let br = normSeq(document.getElementById("bigroad").value);
+  let be = normSeq(document.getElementById("bigeye").value);
+  let sr = normSeq(document.getElementById("small").value);
+  let cp = normSeq(document.getElementById("cock").value);
+  if (br.length===0) {
+    alert("Bạn phải nhập Cầu chính (ít nhất vài ván).");
+    return;
+  }
+  let p_br = heuristicPrediction(br);
+  let p_be = be.length? heuristicPrediction(be): {pred:"-",reason:"Không có dữ liệu"};
+  let p_sr = sr.length? heuristicPrediction(sr): {pred:"-",reason:"Không có dữ liệu"};
+  let p_cp = cp.length? heuristicPrediction(cp): {pred:"-",reason:"Không có dữ liệu"};
+  let [final, reasons] = combinePreds([p_br,p_be,p_sr,p_cp]);
+
+  let html = "=== Dữ liệu nhập ===\n";
+  html += "Cầu chính: "+br.join(" ")+"\n";
+  html += "Cầu đặc  : "+be.join(" ")+"\n";
+  html += "Cầu rỗng : "+sr.join(" ")+"\n";
+  html += "Phẩy mưa : "+cp.join(" ")+"\n\n";
+
+  html += "--- Phân tích ---\n";
+  html += `Cầu chính dự đoán: ${p_br.pred} | ${p_br.reason}\n`;
+  html += `Cầu đặc dự đoán  : ${p_be.pred} | ${p_be.reason}\n`;
+  html += `Cầu rỗng dự đoán : ${p_sr.pred} | ${p_sr.reason}\n`;
+  html += `Phẩy mưa dự đoán : ${p_cp.pred} | ${p_cp.reason}\n\n`;
+
+  html += "=== KẾT LUẬN ===\nĐề xuất: ";
+  if (final==="BANKER") html += "<span class='banker'>BANKER</span>\n";
+  else if (final==="PLAYER") html += "<span class='player'>PLAYER</span>\n";
+  else html += "<span class='tie'>TIE / NOT SURE</span>\n";
+  html += "Lý do:\n- " + reasons.join("\n- ");
+
+  document.getElementById("result").innerHTML = html;
+
+  // Lưu dự đoán cho lần sau
+  lastPrediction = (final === "BANKER") ? "B" :
+                   (final === "PLAYER") ? "P" : null;
+}
+
+function clearAll() {
+  document.getElementById("bigroad").value="";
+  document.getElementById("bigeye").value="";
+  document.getElementById("small").value="";
+  document.getElementById("cock").value="";
+  document.getElementById("result").innerHTML="";
+  lastPrediction = null;
+}
+
+function saveHistory() {
+  let history = JSON.parse(localStorage.getItem("soicau_history")||"[]");
+  let data = {
+    time:new Date().toISOString(),
+    bigroad:document.getElementById("bigroad").value,
+    bigeye:document.getElementById("bigeye").value,
+    small:document.getElementById("small").value,
+    cock:document.getElementById("cock").value
+  };
+  history.push(data);
+  localStorage.setItem("soicau_history",JSON.stringify(history));
+  alert("Đã lưu lịch sử vào trình duyệt.");
+}
+
+function exportCSV() {
+  let history = JSON.parse(localStorage.getItem("soicau_history")||"[]");
+  if (history.length===0) { alert("Chưa có dữ liệu."); return; }
+  let csv = "timestamp,bigroad,bigeye,small,cock\n";
+  history.forEach(r=>{
+    csv+=`${r.time},${r.bigroad},${r.bigeye},${r.small},${r.cock}\n`;
+  });
+  let blob = new Blob([csv], {type:"text/csv"});
+  let url = URL.createObjectURL(blob);
+  let a = document.createElement("a");
+  a.href = url;
+  a.download = "soicau_history.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ----- Lịch sử WIN/LOSS -----
+function updateHistory(actual){
+  if(!lastPrediction) return; // chưa có dự đoán
+
+  let status = (lastPrediction === actual) ? "WIN" : "LOSS";
+  let time = new Date().toLocaleString();
+
+  historyData.push({
+    time: time,
+    pred: lastPrediction === "B" ? "Banker" : "Player",
+    actual: actual === "B" ? "Banker" : "Player",
+    status: status
+  });
+
+  renderHistory();
+  lastPrediction = null; // reset sau khi so sánh
+}
+
+function renderHistory(){
+  let tbody = document.querySelector("#historyTable tbody");
+  tbody.innerHTML = "";
+  historyData.forEach((h, idx)=>{
+    tbody.innerHTML += `<tr>
+      <td>${idx+1}</td>
+      <td>${h.time}</td>
+      <td style="color:${h.pred==='Banker'?'#ff4d4f':'#1890ff'}">${h.pred}</td>
+      <td style="color:${h.actual==='Banker'?'#ff4d4f':'#1890ff'}">${h.actual}</td>
+      <td style="font-weight:bold; color:${h.status==='WIN'?'green':'red'}">${h.status}</td>
+    </tr>`;
+  });
+}
+</script>
+</body>
+</html>
